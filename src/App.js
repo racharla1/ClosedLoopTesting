@@ -26,6 +26,19 @@ function App() {
   const [selectedTestType, setSelectedTestType] = useState('Full regression');
   const [executionStatus, setExecutionStatus] = useState('');
 
+  // Defects RCA states
+  const [defectQuery, setDefectQuery] = useState('');
+  const [defectResults, setDefectResults] = useState(null);
+  const [rcaAnalysis, setRcaAnalysis] = useState(null);
+  const [defectStats, setDefectStats] = useState(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [selectedDefectFilters, setSelectedDefectFilters] = useState({
+    priority: '',
+    status: '',
+    component: '',
+    assignee: ''
+  });
+
   // Entity metadata - Airline Digital Transformation Program
   const entityData = {
     // Core Program
@@ -1799,6 +1812,141 @@ ${generatedTestCases.slice(0, 5).map((testCase, index) => {
 
     networkInstance.current.fit();
 
+  // Defects RCA - Natural Language Query Function
+  const handleDefectQuery = async () => {
+    if (!defectQuery.trim()) {
+      setFlashMessage('Please enter a query');
+      setTimeout(() => setFlashMessage(''), 3000);
+      return;
+    }
+
+    setIsAnalyzing(true);
+    setDefectResults(null);
+    
+    try {
+      // Simulate AI-powered natural language query
+      await new Promise(resolve => setTimeout(resolve, 1500));
+      
+      const mockResults = {
+        query: defectQuery,
+        sql: generateMockSQL(defectQuery),
+        data: generateMockDefectData(defectQuery),
+        summary: generateAISummary(defectQuery),
+        confidence: 'high',
+        method: 'ai'
+      };
+      
+      setDefectResults(mockResults);
+      setFlashMessage('✅ Query executed successfully!');
+      setTimeout(() => setFlashMessage(''), 3000);
+    } catch (error) {
+      setFlashMessage('❌ Error executing query');
+      setTimeout(() => setFlashMessage(''), 3000);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  // Root Cause Analysis Function
+  const handleRootCauseAnalysis = async () => {
+    setIsAnalyzing(true);
+    setRcaAnalysis(null);
+    
+    try {
+      await new Promise(resolve => setTimeout(resolve, 2000));
+      
+      const mockRCA = {
+        patterns: [
+          "67% of defects occur in Steps 101-103",
+          "QAT5 environment shows 2x higher failure rate",
+          "Peak defect creation on Mondays (23%) and Thursdays (19%)",
+          "Bill Estimate component accounts for 45% of urgent defects"
+        ],
+        root_causes: [
+          "Configuration mismatch in QAT5 environment",
+          "Inadequate validation in Step 101 order processing logic",
+          "Race condition in concurrent quote generation",
+          "Memory leak in long-running batch processes"
+        ],
+        recommendations: [
+          "Review and standardize QAT5 environment configuration",
+          "Add comprehensive validation checks in Step 101",
+          "Implement proper locking mechanism for concurrent operations",
+          "Investigate and fix memory management in batch jobs",
+          "Increase test coverage for Steps 101-103 by 40%"
+        ],
+        metrics: {
+          total_defects: 1234,
+          critical: 89,
+          high: 234,
+          medium: 456,
+          low: 455,
+          avg_resolution_time: "4.5 days",
+          reopen_rate: "12%"
+        }
+      };
+      
+      setRcaAnalysis(mockRCA);
+      setFlashMessage('✅ Root cause analysis complete!');
+      setTimeout(() => setFlashMessage(''), 3000);
+    } catch (error) {
+      setFlashMessage('❌ Error performing analysis');
+      setTimeout(() => setFlashMessage(''), 3000);
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const generateMockSQL = (query) => {
+    const lowerQuery = query.toLowerCase();
+    if (lowerQuery.includes('urgent') || lowerQuery.includes('high priority')) {
+      return "SELECT * FROM defects WHERE priority IN ('Urgent', 'High') ORDER BY created_date DESC LIMIT 100";
+    } else if (lowerQuery.includes('count')) {
+      return "SELECT COUNT(*) as count, priority, status FROM defects GROUP BY priority, status";
+    } else {
+      return "SELECT * FROM defects WHERE 1=1 ORDER BY created_date DESC LIMIT 100";
+    }
+  };
+
+  const generateMockDefectData = (query) => {
+    const components = ['Bill Estimate', 'NorthStar', 'Order Processing', 'Quote Engine', 'Customer Portal'];
+    const priorities = ['Urgent', 'High', 'Medium', 'Low'];
+    const statuses = ['Open', 'In Progress', 'Testing', 'Done', 'Blocked'];
+    const assignees = ['John Smith', 'Sarah Chen', 'Mike Torres', 'Jennifer Park', 'Alex Kumar'];
+    const environments = ['QAT5', 'QAT3', 'Dev', 'Production'];
+    
+    return Array.from({ length: 15 }, (_, i) => ({
+      id: `DEF-${1000 + i}`,
+      component: components[Math.floor(Math.random() * components.length)],
+      priority: priorities[Math.floor(Math.random() * priorities.length)],
+      status: statuses[Math.floor(Math.random() * statuses.length)],
+      assignee: assignees[Math.floor(Math.random() * assignees.length)],
+      environment: environments[Math.floor(Math.random() * environments.length)],
+      created: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000).toLocaleDateString(),
+      description: `Defect in ${components[Math.floor(Math.random() * components.length)]} - Step ${100 + Math.floor(Math.random() * 10)} failure`
+    }));
+  };
+
+  const generateAISummary = (query) => {
+    return `Analysis of "${query}": Found 15 matching defects across multiple components. Primary issues cluster around QAT5 environment (40% of cases) with Bill Estimate component showing the highest defect density. Recommended immediate attention to Step 101-103 validation logic and QAT5 configuration review.`;
+  };
+
+  const fetchDefectStats = async () => {
+    try {
+      const mockStats = {
+        total: 1234,
+        by_priority: { 'Urgent': 89, 'High': 234, 'Medium': 456, 'Low': 455 },
+        by_status: { 'Open': 234, 'In Progress': 456, 'Testing': 123, 'Done': 389, 'Blocked': 32 },
+        by_component: { 'Bill Estimate': 445, 'NorthStar': 289, 'Order Processing': 234, 'Quote Engine': 156, 'Customer Portal': 110 },
+        trends: { this_week: 45, last_week: 52, this_month: 189, avg_resolution_days: 4.5 }
+      };
+      setDefectStats(mockStats);
+    } catch (error) {
+      console.error('Error fetching defect stats:', error);
+    }
+  };
+
+
     return () => {
       if (networkInstance.current) {
         networkInstance.current.destroy();
@@ -1846,6 +1994,7 @@ ${generatedTestCases.slice(0, 5).map((testCase, index) => {
         <button className={activeTab === 'generate' ? 'active' : ''} onClick={() => setActiveTab('generate')}>Test Case Generation</button>
         <button className={activeTab === 'smarttest' ? 'active' : ''} onClick={() => setActiveTab('smarttest')}>Test Script Generation</button>
         <button className={activeTab === 'execution' ? 'active' : ''} onClick={() => setActiveTab('execution')}>Test Execution</button>
+        <button className={activeTab === 'defects-rca' ? 'active' : ''} onClick={() => setActiveTab('defects-rca')}>Defects RCA</button>
       </div>
 
       {activeTab === 'ontology' && (
@@ -2243,6 +2392,400 @@ ${generatedTestCases.slice(0, 5).map((testCase, index) => {
           )}
         </div>
       )}
+
+      {activeTab === 'defects-rca' && (
+        <div className="content-section">
+          <h2>🤖 AI-Powered Defects Root Cause Analysis</h2>
+          
+          {/* Defect Statistics Dashboard */}
+          {defectStats && (
+            <div className="stats-dashboard">
+              <div className="stat-card">
+                <h3>Total Defects</h3>
+                <div className="stat-number">{defectStats.total}</div>
+              </div>
+              <div className="stat-card urgent">
+                <h3>Urgent</h3>
+                <div className="stat-number">{defectStats.by_priority.Urgent}</div>
+              </div>
+              <div className="stat-card high">
+                <h3>High Priority</h3>
+                <div className="stat-number">{defectStats.by_priority.High}</div>
+              </div>
+              <div className="stat-card">
+                <h3>This Week</h3>
+                <div className="stat-number">{defectStats.trends.this_week}</div>
+              </div>
+              <div className="stat-card">
+                <h3>Avg Resolution</h3>
+                <div className="stat-number">{defectStats.trends.avg_resolution_days} days</div>
+              </div>
+            </div>
+          )}
+
+          {/* Natural Language Query Section */}
+          <div className="query-section">
+            <h3>🔍 Ask Questions in Plain English</h3>
+            <p className="hint">Examples: "Show urgent defects in Bill Estimate", "How many defects in QAT5?", "Find defects from last week"</p>
+            
+            <div className="query-input-group">
+              <textarea
+                value={defectQuery}
+                onChange={(e) => setDefectQuery(e.target.value)}
+                placeholder="Type your question here... (e.g., 'Show all urgent defects assigned to John from last month')"
+                rows="3"
+              />
+              <button 
+                onClick={handleDefectQuery}
+                disabled={isAnalyzing}
+                className="primary-button"
+              >
+                {isAnalyzing ? '🔄 Analyzing...' : '🚀 Execute Query'}
+              </button>
+            </div>
+
+            {/* Query Results */}
+            {defectResults && (
+              <div className="results-panel">
+                <div className="results-header">
+                  <h4>📊 Query Results</h4>
+                  <span className="confidence-badge">Confidence: {defectResults.confidence}</span>
+                </div>
+
+                {/* AI Summary */}
+                <div className="ai-summary">
+                  <h5>🤖 AI Insight:</h5>
+                  <p>{defectResults.summary}</p>
+                </div>
+
+                {/* Generated SQL */}
+                <div className="sql-display">
+                  <h5>📝 Generated SQL:</h5>
+                  <pre><code>{defectResults.sql}</code></pre>
+                </div>
+
+                {/* Results Table */}
+                <div className="results-table">
+                  <h5>Results ({defectResults.data.length} defects found):</h5>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Component</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assignee</th>
+                        <th>Environment</th>
+                        <th>Created</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {defectResults.data.map((defect, idx) => (
+                        <tr key={idx} className={`priority-${defect.priority.toLowerCase()}`}>
+                          <td><strong>{defect.id}</strong></td>
+                          <td>{defect.component}</td>
+                          <td><span className={`badge ${defect.priority.toLowerCase()}`}>{defect.priority}</span></td>
+                          <td><span className="badge status">{defect.status}</span></td>
+                          <td>{defect.assignee}</td>
+                          <td>{defect.environment}</td>
+                          <td>{defect.created}</td>
+                          <td>{defect.description}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Root Cause Analysis Section */}
+          <div className="rca-section">
+            <h3>🔬 Root Cause Analysis</h3>
+            <p className="hint">AI will analyze patterns, identify root causes, and provide actionable recommendations</p>
+            
+            <button 
+              onClick={handleRootCauseAnalysis}
+              disabled={isAnalyzing}
+              className="secondary-button"
+            >
+              {isAnalyzing ? '�� Analyzing...' : '🧠 Perform Root Cause Analysis'}
+            </button>
+
+            {rcaAnalysis && (
+              <div className="rca-results">
+                {/* Metrics Overview */}
+                <div className="metrics-grid">
+                  <div className="metric-box">
+                    <div className="metric-label">Total Defects</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.total_defects}</div>
+                  </div>
+                  <div className="metric-box critical">
+                    <div className="metric-label">Critical</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.critical}</div>
+                  </div>
+                  <div className="metric-box high">
+                    <div className="metric-label">High Priority</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.high}</div>
+                  </div>
+                  <div className="metric-box">
+                    <div className="metric-label">Avg Resolution</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.avg_resolution_time}</div>
+                  </div>
+                  <div className="metric-box">
+                    <div className="metric-label">Reopen Rate</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.reopen_rate}</div>
+                  </div>
+                </div>
+
+                {/* Patterns Detected */}
+                <div className="rca-panel">
+                  <h4>📈 Patterns Detected</h4>
+                  <ul className="insights-list">
+                    {rcaAnalysis.patterns.map((pattern, idx) => (
+                      <li key={idx}>{pattern}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Root Causes */}
+                <div className="rca-panel">
+                  <h4>🎯 Identified Root Causes</h4>
+                  <ul className="root-causes-list">
+                    {rcaAnalysis.root_causes.map((cause, idx) => (
+                      <li key={idx}>{cause}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Recommendations */}
+                <div className="rca-panel recommendations">
+                  <h4>💡 Actionable Recommendations</h4>
+                  <ol className="recommendations-list">
+                    {rcaAnalysis.recommendations.map((rec, idx) => (
+                      <li key={idx}>{rec}</li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Component Distribution */}
+          {defectStats && (
+            <div className="component-distribution">
+              <h3>📊 Defects by Component</h3>
+              <div className="component-bars">
+                {Object.entries(defectStats.by_component).map(([component, count]) => (
+                  <div key={component} className="component-bar">
+                    <div className="component-name">{component}</div>
+                    <div className="bar-container">
+                      <div 
+                        className="bar-fill" 
+                        style={{width: `${(count / defectStats.total) * 100}%`}}
+                      >
+                        <span className="bar-label">{count}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+
+      {activeTab === 'defects-rca' && (
+        <div className="content-section">
+          <h2>🤖 AI-Powered Defects Root Cause Analysis</h2>
+          
+          {defectStats && (
+            <div className="stats-dashboard">
+              <div className="stat-card">
+                <h3>Total Defects</h3>
+                <div className="stat-number">{defectStats.total}</div>
+              </div>
+              <div className="stat-card urgent">
+                <h3>Urgent</h3>
+                <div className="stat-number">{defectStats.by_priority.Urgent}</div>
+              </div>
+              <div className="stat-card high">
+                <h3>High Priority</h3>
+                <div className="stat-number">{defectStats.by_priority.High}</div>
+              </div>
+              <div className="stat-card">
+                <h3>This Week</h3>
+                <div className="stat-number">{defectStats.trends.this_week}</div>
+              </div>
+              <div className="stat-card">
+                <h3>Avg Resolution</h3>
+                <div className="stat-number">{defectStats.trends.avg_resolution_days} days</div>
+              </div>
+            </div>
+          )}
+
+          <div className="query-section">
+            <h3>🔍 Ask Questions in Plain English</h3>
+            <p className="hint">Examples: "Show urgent defects in Bill Estimate", "How many defects in QAT5?", "Find defects from last week"</p>
+            
+            <div className="query-input-group">
+              <textarea
+                value={defectQuery}
+                onChange={(e) => setDefectQuery(e.target.value)}
+                placeholder="Type your question here... (e.g., 'Show all urgent defects assigned to John from last month')"
+                rows="3"
+              />
+              <button 
+                onClick={handleDefectQuery}
+                disabled={isAnalyzing}
+                className="primary-button"
+              >
+                {isAnalyzing ? '🔄 Analyzing...' : '🚀 Execute Query'}
+              </button>
+            </div>
+
+            {defectResults && (
+              <div className="results-panel">
+                <div className="results-header">
+                  <h4>📊 Query Results</h4>
+                  <span className="confidence-badge">Confidence: {defectResults.confidence}</span>
+                </div>
+
+                <div className="ai-summary">
+                  <h5>🤖 AI Insight:</h5>
+                  <p>{defectResults.summary}</p>
+                </div>
+
+                <div className="sql-display">
+                  <h5>📝 Generated SQL:</h5>
+                  <pre><code>{defectResults.sql}</code></pre>
+                </div>
+
+                <div className="results-table">
+                  <h5>Results ({defectResults.data.length} defects found):</h5>
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Component</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Assignee</th>
+                        <th>Environment</th>
+                        <th>Created</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {defectResults.data.map((defect, idx) => (
+                        <tr key={idx}>
+                          <td><strong>{defect.id}</strong></td>
+                          <td>{defect.component}</td>
+                          <td><span className={`badge ${defect.priority.toLowerCase()}`}>{defect.priority}</span></td>
+                          <td>{defect.status}</td>
+                          <td>{defect.assignee}</td>
+                          <td>{defect.environment}</td>
+                          <td>{defect.created}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="rca-section">
+            <h3>🔬 Root Cause Analysis</h3>
+            <p className="hint">AI will analyze patterns, identify root causes, and provide actionable recommendations</p>
+            
+            <button 
+              onClick={handleRootCauseAnalysis}
+              disabled={isAnalyzing}
+              className="secondary-button"
+            >
+              {isAnalyzing ? '🔄 Analyzing...' : '🧠 Perform Root Cause Analysis'}
+            </button>
+
+            {rcaAnalysis && (
+              <div className="rca-results">
+                <div className="metrics-grid">
+                  <div className="metric-box">
+                    <div className="metric-label">Total Defects</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.total_defects}</div>
+                  </div>
+                  <div className="metric-box critical">
+                    <div className="metric-label">Critical</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.critical}</div>
+                  </div>
+                  <div className="metric-box high">
+                    <div className="metric-label">High Priority</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.high}</div>
+                  </div>
+                  <div className="metric-box">
+                    <div className="metric-label">Avg Resolution</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.avg_resolution_time}</div>
+                  </div>
+                  <div className="metric-box">
+                    <div className="metric-label">Reopen Rate</div>
+                    <div className="metric-value">{rcaAnalysis.metrics.reopen_rate}</div>
+                  </div>
+                </div>
+
+                <div className="rca-panel">
+                  <h4>📈 Patterns Detected</h4>
+                  <ul className="insights-list">
+                    {rcaAnalysis.patterns.map((pattern, idx) => (
+                      <li key={idx}>{pattern}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rca-panel">
+                  <h4>🎯 Identified Root Causes</h4>
+                  <ul className="root-causes-list">
+                    {rcaAnalysis.root_causes.map((cause, idx) => (
+                      <li key={idx}>{cause}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="rca-panel recommendations">
+                  <h4>💡 Actionable Recommendations</h4>
+                  <ol className="recommendations-list">
+                    {rcaAnalysis.recommendations.map((rec, idx) => (
+                      <li key={idx}>{rec}</li>
+                    ))}
+                  </ol>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {defectStats && (
+            <div className="component-distribution">
+              <h3>📊 Defects by Component</h3>
+              <div className="component-bars">
+                {Object.entries(defectStats.by_component).map(([component, count]) => (
+                  <div key={component} className="component-bar">
+                    <div className="component-name">{component}</div>
+                    <div className="bar-container">
+                      <div 
+                        className="bar-fill" 
+                        style={{width: `${(count / defectStats.total) * 100}%`}}
+                      >
+                        <span className="bar-label">{count}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
 
       <footer>
         <p><strong>Airline Digital Transformation Ontology v1.0</strong> | Enterprise Program Management | March 2026</p>
